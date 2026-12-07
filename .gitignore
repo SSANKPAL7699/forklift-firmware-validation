@@ -1,0 +1,25 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+
+# Compiled files
+build/
+*.o
+*.so
+*.dylib
+
+# Operating system
+.DS_Store
+
+# IDE
+.vscode/
