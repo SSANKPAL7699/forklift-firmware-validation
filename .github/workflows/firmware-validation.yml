@@ -1,0 +1,63 @@
+name: Firmware Validation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware-validation:
+    name: Build and Test (${{ matrix.os }})
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Verify development tools
+        run: |
+          python --version
+          clang --version
+          make --version
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build C controller
+        run: |
+          make clean
+          make
+
+      - name: Execute automated validation tests
+        run: |
+          mkdir -p reports/ci
+          python -m pytest tests/ -v \
+            --html=reports/ci/validation_report.html \
+            --self-contained-html \
+            --junitxml=reports/ci/test_results.xml
+
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-reports-${{ matrix.os }}
+          path: reports/ci/
+          retention-days: 30
